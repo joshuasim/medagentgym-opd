@@ -30,9 +30,18 @@ Seed 3's KL stayed near 0.01 from step 29 to step 38, then rose: 0.0194 at step 
 
 By step 46 the model had already collapsed: it lost 21–23 tasks against SFT and solved nothing after the first turn, the same failure seen in seed 1. For seed 0, a KL of 0.023 coincided with its best checkpoint (52–53 tasks at steps 30–34); for seed 3, the same level came after the collapse. **A fixed KL threshold does not work as a stopping rule across seeds.** Rising KL is still the clearest warning the training logs give, but when collapse starts varies too much between seeds for one threshold to catch it in time. Whether a rule based on how fast the KL is rising, or on response length and later-turn use, would do better is untested.
 
-## 3. OPD + task reward stayed stable through step 44
+## 3. OPD + task reward stayed stable through step 44 and improved slightly
 
-The exploratory extension of OPD + task reward (`opd_mix_multi_lr3e5_s0_long`) reached step 44 before the cluster ended it. Its KL to the SFT model stayed between 0.013 and 0.016 from step 16 through step 44 (steps 35–44: 0.0155, 0.0161, 0.0158, 0.0157, 0.0160, 0.0149, 0.0152, 0.0134, 0.0152, 0.0139). Over the same steps every GRPO seed that reached them had collapsed. This run has training curves only, no accuracy past step 26, and one seed.
+The exploratory extension of OPD + task reward (`opd_mix_multi_lr3e5_s0_long`) reached step 44 before the cluster ended it. Its KL to the SFT model stayed between 0.013 and 0.016 from step 16 through step 44 (steps 35–44: 0.0155, 0.0161, 0.0158, 0.0157, 0.0160, 0.0149, 0.0152, 0.0134, 0.0152, 0.0139). Over the same steps every GRPO seed that reached them had collapsed. The rule written before this extension allowed only training curves before step 52. The run stopped at step 44, its last saved checkpoint, so step 44 was evaluated afterwards. This evaluation is outside the pre-set plan, but it is the run's final checkpoint, not one chosen by its test score: no test result past step 26 had been seen for this run.
+
+| | Training format | Paper format | Solved on a later turn |
+|---|---|---|---|
+| SFT | 34 / 25 / 15 | 32 / 23 / 13 | 5 / 4 |
+| OPD + task reward, step 26 | 32 / 23 / 12 | 33 / 24 / 13 | 6 / 9 |
+| OPD + task reward, step 44 | 38 / 29 / 17 | 37 / 28 / 17 | 9 / 8 |
+| Step 44: gained / lost vs SFT (sign test) | 7 / 3 (p = 0.34) | 8 / 3 (p = 0.23) | |
+
+At step 44 the run is 4–5 tasks above SFT, at the edge of noise and not significant, with first-turn solves back at 29 and more later-turn solves. Its 17 of 30 clean tasks ties the best clean result of any run. This matches OPD seed 0 at step 52 (37 / 28 / 16 and 37 / 29 / 17): trained longer, both OPD-family runs crept slightly above SFT without collapsing. One seed.
 
 Taken together with OPD seed 0 at step 52 (37 / 28 / 16, no collapse), every OPD-family run trained past step 26 stayed stable, and every GRPO seed eventually collapsed.
 
@@ -48,3 +57,16 @@ In every other run the model answers its own `debug` requests. In this run (`opd
 | Gained / lost vs SFT (sign test) | 7 / 5 (p = 0.77) | 5 / 3 (p = 0.73) | |
 
 It solved 4 and 2 more tasks than OPD seed 0, below the 5-task bar and within noise, and the same as OPD seed 1 with self-debugging (36 / 27 / 14 and 34 / 25 / 14). Later-turn solves rose slightly (9 and 8 against 7 and 5), consistent with the training rollouts, where the external debugger rescued 9.6% of debugging episodes against 6.7%. **A stronger debugger does not explain why OPD stays at the SFT level.** One seed.
+
+## 5. A larger teacher, Qwen2.5-72B, has no edge either
+
+OPD needs a teacher that is better than the student on the kind of task the student trains on. The report screened teachers on a development set of 219 valid training tasks with no SFT trajectory and no test overlap; no teacher beat the student there. Qwen2.5-72B-Instruct, the largest model of the student's family, had not been screened. The bar was set before the run: a real edge means solving at least 19 of 219 in both prompt formats (the student solves 13–14; run-to-run noise is 4–5 tasks).
+
+| Model | Dev tasks solved (of 219) |
+|---|---|
+| Student (multi-dataset SFT) | 13–14 |
+| MedCopilot-14B (released) | 15 |
+| Qwen2.5-Coder-32B-Instruct (the OPD teacher) | 10 |
+| **Qwen2.5-72B-Instruct** | **10** (paper format), **9** (training format) |
+
+Qwen2.5-72B solves fewer of these tasks than the 7B student. It used most of its turns (14.3–14.4 of 15 on average) and asked for debugging 546 and 822 times. None of the screened models from the student's family, up to 72B, is better than the student on its training distribution, so the case where OPD should help (a teacher with a real edge) could not be built from these models. A teacher with an edge would likely need training of its own, for example a teacher first improved with RL on these tasks.

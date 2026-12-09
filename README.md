@@ -44,7 +44,7 @@ The table shows BioCoder test tasks solved at the step-26 checkpoint, which was 
 
 *Test accuracy over training for GRPO seed 0, OPD seed 0 and OPD + task reward, all from the same SFT model. GRPO peaks at 52–53 tasks at steps 30–34 and collapses by step 38; OPD stays flat and is slightly higher at step 52. Points after step 26 are exploratory.*
 
-Results that came in after the report was submitted (a fourth GRPO seed, the KL stopping rule, a longer OPD + task reward curve, OPD with an external debugger) are in [RESULTS_post_submission.md](RESULTS_post_submission.md).
+Results that came in after the report was submitted (a fourth GRPO seed, the KL stopping rule, OPD + task reward at step 44, OPD with an external debugger, a Qwen2.5-72B teacher screen) are in [RESULTS_post_submission.md](RESULTS_post_submission.md).
 
 ## Repository layout
 
